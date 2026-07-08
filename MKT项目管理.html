@@ -1,0 +1,2210 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Wilson MKT 项目管理系统</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz@14..32&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: #e8ddd0;
+            background-image:
+                radial-gradient(ellipse at 20% 50%, rgba(200, 175, 150, 0.15) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 20%, rgba(180, 155, 130, 0.10) 0%, transparent 50%),
+                repeating-linear-gradient(45deg, rgba(180, 160, 140, 0.02) 0px, rgba(180, 160, 140, 0.02) 2px, transparent 2px, transparent 8px);
+            color: #2c241c;
+            padding: 28px 36px;
+            -webkit-font-smoothing: antialiased;
+            min-height: 100vh;
+        }
+
+        /* 木纹纹理叠加 */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            pointer-events: none;
+            z-index: 0;
+            background-image:
+                repeating-linear-gradient(90deg,
+                    rgba(160, 130, 105, 0.03) 0px,
+                    rgba(160, 130, 105, 0.03) 1px,
+                    transparent 1px,
+                    transparent 3px,
+                    rgba(140, 115, 95, 0.02) 3px,
+                    rgba(140, 115, 95, 0.02) 4px,
+                    transparent 4px,
+                    transparent 8px);
+            background-size: 200px 100%;
+        }
+
+        .app-container {
+            max-width: 1500px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ===== 头部 ===== */
+        .app-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 28px;
+            flex-wrap: wrap;
+            gap: 16px;
+            background: rgba(220, 205, 190, 0.50);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            padding: 16px 28px;
+            border-radius: 20px;
+            border: 1px solid rgba(190, 170, 150, 0.25);
+            box-shadow: 0 4px 24px rgba(120, 90, 65, 0.08), inset 0 1px 0 rgba(255, 245, 235, 0.4);
+        }
+
+        .app-header .brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .app-header .brand .logo-icon {
+            width: 42px;
+            height: 42px;
+            background: linear-gradient(145deg, #8b6b4a, #6d5238);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: #f0e6dc;
+            box-shadow: 0 4px 12px rgba(90, 65, 45, 0.20), inset 0 1px 0 rgba(255, 235, 215, 0.3);
+            border: 1px solid rgba(200, 170, 145, 0.2);
+        }
+
+        .app-header h1 {
+            font-size: 24px;
+            font-weight: 600;
+            letter-spacing: -0.3px;
+            color: #2c1f15;
+        }
+
+        .app-header h1 .sub {
+            font-weight: 400;
+            font-size: 14px;
+            color: #7a6555;
+            margin-left: 8px;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .badge {
+            background: rgba(200, 180, 165, 0.35);
+            padding: 6px 16px;
+            border-radius: 40px;
+            font-size: 12px;
+            font-weight: 500;
+            color: #5a4a3a;
+            border: 1px solid rgba(180, 160, 140, 0.15);
+            backdrop-filter: blur(4px);
+        }
+
+        /* ===== 视图切换 ===== */
+        .view-tabs {
+            display: inline-flex;
+            gap: 4px;
+            background: rgba(200, 185, 170, 0.40);
+            padding: 4px;
+            border-radius: 40px;
+            margin-bottom: 24px;
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(180, 160, 140, 0.12);
+        }
+
+        .view-tab {
+            padding: 10px 28px;
+            border: none;
+            border-radius: 40px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: transparent;
+            color: #6a5a4a;
+            font-family: inherit;
+            letter-spacing: 0.2px;
+        }
+
+        .view-tab:hover {
+            color: #3a2a1a;
+            background: rgba(200, 180, 165, 0.2);
+        }
+
+        .view-tab.active {
+            background: rgba(235, 220, 210, 0.80);
+            color: #2c1f15;
+            box-shadow: 0 2px 12px rgba(120, 90, 65, 0.06), inset 0 1px 0 rgba(255, 245, 235, 0.6);
+            backdrop-filter: blur(4px);
+        }
+
+        /* ===== 统计卡片 ===== */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: rgba(235, 220, 210, 0.55);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            padding: 16px 20px;
+            border-radius: 16px;
+            border: 1px solid rgba(200, 180, 165, 0.15);
+            box-shadow: 0 2px 12px rgba(120, 90, 65, 0.04);
+            transition: all 0.25s ease;
+        }
+
+        .stat-card:hover {
+            background: rgba(235, 220, 210, 0.70);
+            box-shadow: 0 4px 20px rgba(120, 90, 65, 0.06);
+            transform: translateY(-2px);
+        }
+
+        .stat-card .label {
+            font-size: 12px;
+            font-weight: 500;
+            color: #7a6555;
+            letter-spacing: 0.3px;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .stat-card .label .dot {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .stat-card .value {
+            font-size: 28px;
+            font-weight: 600;
+            color: #2c1f15;
+            margin-top: 4px;
+            letter-spacing: -0.3px;
+        }
+
+        /* ===== 工具栏 ===== */
+        .toolbar {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 24px;
+            align-items: center;
+            background: rgba(235, 220, 210, 0.40);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            padding: 12px 20px;
+            border-radius: 16px;
+            border: 1px solid rgba(200, 180, 165, 0.12);
+        }
+
+        .toolbar input,
+        .toolbar select {
+            padding: 10px 16px;
+            border-radius: 40px;
+            border: 1px solid rgba(190, 170, 150, 0.25);
+            background: rgba(245, 235, 225, 0.60);
+            backdrop-filter: blur(4px);
+            font-size: 13px;
+            font-family: inherit;
+            outline: none;
+            transition: 0.25s ease;
+            flex: 1 1 130px;
+            min-width: 100px;
+            color: #2c241c;
+            box-shadow: inset 0 1px 3px rgba(120, 90, 65, 0.04);
+        }
+
+        .toolbar input::placeholder {
+            color: #9a8a7a;
+        }
+
+        .toolbar input:focus,
+        .toolbar select:focus {
+            border-color: #b8957a;
+            box-shadow: 0 0 0 3px rgba(180, 140, 115, 0.12), inset 0 1px 3px rgba(120, 90, 65, 0.04);
+            background: rgba(250, 242, 235, 0.80);
+        }
+
+        .toolbar select {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%238a7a6a'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 14px center;
+            padding-right: 36px;
+            cursor: pointer;
+        }
+
+        .btn {
+            padding: 10px 24px;
+            border-radius: 40px;
+            border: none;
+            background: linear-gradient(145deg, #8b6b4a, #6d5238);
+            color: #f5ede6;
+            font-weight: 500;
+            font-size: 13px;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+            letter-spacing: 0.2px;
+            box-shadow: 0 2px 12px rgba(109, 82, 56, 0.20), inset 0 1px 0 rgba(255, 235, 215, 0.2);
+        }
+
+        .btn:hover {
+            background: linear-gradient(145deg, #7a5d40, #5a452e);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 24px rgba(109, 82, 56, 0.25);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: #6d5238;
+            border: 1.5px solid rgba(180, 160, 140, 0.30);
+            box-shadow: none;
+        }
+
+        .btn-outline:hover {
+            background: rgba(200, 180, 165, 0.20);
+            border-color: rgba(160, 140, 120, 0.40);
+            box-shadow: none;
+            transform: none;
+        }
+
+        .btn-sm {
+            padding: 5px 16px;
+            font-size: 12px;
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: #7a6555;
+            box-shadow: none;
+            padding: 5px 12px;
+            font-size: 12px;
+        }
+
+        .btn-ghost:hover {
+            background: rgba(200, 180, 165, 0.15);
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* ===== 状态选择器 ===== */
+        .status-picker {
+            display: flex;
+            gap: 4px;
+            align-items: center;
+        }
+
+        .status-picker .status-label {
+            font-size: 11px;
+            font-weight: 500;
+            color: #8a7a6a;
+            letter-spacing: 0.3px;
+            text-transform: uppercase;
+            margin-right: 2px;
+        }
+
+        .status-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            background: transparent;
+            opacity: 0.4;
+        }
+
+        .status-btn:hover {
+            opacity: 0.8;
+            transform: scale(1.08);
+        }
+
+        .status-btn.active {
+            opacity: 1;
+            border-color: #6d5238;
+            box-shadow: 0 0 0 2px rgba(235, 220, 210, 0.6), 0 0 0 4px rgba(109, 82, 56, 0.10);
+        }
+
+        .status-btn.s-red { color: #b84a3a; }
+        .status-btn.s-yellow { color: #c4903a; }
+        .status-btn.s-green { color: #4a8a5a; }
+        .status-btn.s-none { color: #b8a898; }
+
+        /* ===== 季节标签 ===== */
+        .season-tag {
+            font-size: 10px;
+            font-weight: 600;
+            padding: 2px 12px;
+            border-radius: 40px;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .season-tag.ss {
+            background: rgba(160, 190, 210, 0.30);
+            color: #4a6a7a;
+        }
+
+        .season-tag.fw {
+            background: rgba(210, 180, 140, 0.30);
+            color: #8a6a3a;
+        }
+
+        .season-tag.unknown {
+            background: rgba(180, 170, 160, 0.20);
+            color: #8a7a6a;
+        }
+
+        /* ===== Owner 标签 ===== */
+        .owner-tag {
+            font-size: 11px;
+            font-weight: 500;
+            padding: 2px 12px;
+            border-radius: 40px;
+            background: rgba(180, 160, 145, 0.20);
+            color: #6a5545;
+            white-space: nowrap;
+            flex-shrink: 0;
+            border: 1px solid rgba(180, 160, 145, 0.10);
+        }
+
+        .owner-tag.empty {
+            background: rgba(180, 170, 160, 0.10);
+            color: #aa9a8a;
+            font-style: italic;
+        }
+
+        /* ===== 卡片网格 ===== */
+        .collection-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+            gap: 20px;
+        }
+
+        .collection-card {
+            background: rgba(245, 235, 225, 0.70);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 20px;
+            padding: 20px 24px 24px;
+            border: 1px solid rgba(200, 180, 165, 0.15);
+            box-shadow: 0 4px 20px rgba(120, 90, 65, 0.04), inset 0 1px 0 rgba(255, 245, 235, 0.3);
+            transition: all 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            scroll-margin-top: 20px;
+            position: relative;
+        }
+
+        .collection-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            border-radius: 20px;
+            background: linear-gradient(145deg, rgba(255, 245, 235, 0.15) 0%, transparent 60%);
+            pointer-events: none;
+        }
+
+        .collection-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 40px rgba(120, 90, 65, 0.06), 0 2px 12px rgba(120, 90, 65, 0.03);
+            border-color: rgba(200, 180, 165, 0.25);
+            background: rgba(250, 242, 235, 0.80);
+        }
+
+        .collection-card.highlight-card {
+            border-color: #b8957a;
+            box-shadow: 0 0 0 3px rgba(180, 140, 115, 0.12), 0 12px 40px rgba(120, 90, 65, 0.06);
+        }
+
+        .collection-card .status-strip {
+            height: 3px;
+            border-radius: 4px 4px 0 0;
+            margin: -20px -24px 16px -24px;
+            transition: 0.3s;
+            opacity: 0.6;
+        }
+
+        .collection-card .status-strip.s-red { background: #b84a3a; }
+        .collection-card .status-strip.s-yellow { background: #c4903a; }
+        .collection-card .status-strip.s-green { background: #4a8a5a; }
+        .collection-card .status-strip.s-none { background: transparent; }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+
+        .card-header-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+            min-width: 0;
+            flex-wrap: wrap;
+        }
+
+        .card-header .name {
+            font-size: 17px;
+            font-weight: 600;
+            color: #2c1f15;
+            letter-spacing: -0.2px;
+        }
+
+        .card-header .tier-tag {
+            font-size: 11px;
+            font-weight: 500;
+            padding: 3px 14px;
+            border-radius: 40px;
+            background: rgba(200, 180, 165, 0.20);
+            color: #5a4a3a;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .card-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px 14px;
+            margin-bottom: 12px;
+            font-size: 12px;
+            color: #7a6555;
+            border-bottom: 1px solid rgba(200, 180, 165, 0.15);
+            padding-bottom: 12px;
+        }
+
+        .card-meta span {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .launch-date {
+            font-weight: 500;
+            color: #2c1f15;
+        }
+
+        /* 折叠标题 */
+        .collapse-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 0 6px 0;
+            cursor: pointer;
+            border-top: 1px solid rgba(200, 180, 165, 0.15);
+            margin-top: 2px;
+            user-select: none;
+            transition: 0.2s;
+            border-radius: 8px;
+            padding: 6px 8px;
+            margin: 2px -8px 0 -8px;
+        }
+
+        .collapse-header:hover {
+            background: rgba(200, 180, 165, 0.12);
+        }
+
+        .collapse-header .collapse-label {
+            font-size: 12px;
+            font-weight: 500;
+            color: #8a7a6a;
+            letter-spacing: 0.3px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .collapse-header .collapse-label .count-badge {
+            background: rgba(200, 180, 165, 0.15);
+            padding: 0 10px;
+            border-radius: 40px;
+            font-size: 10px;
+            color: #7a6555;
+        }
+
+        .collapse-header .collapse-icon {
+            font-size: 14px;
+            color: #8a7a6a;
+            transition: transform 0.35s ease;
+        }
+
+        .collapse-header .collapse-icon.open {
+            transform: rotate(180deg);
+        }
+
+        .collapse-content {
+            overflow: hidden;
+            transition: max-height 0.40s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+                        opacity 0.30s ease,
+                        margin 0.35s ease;
+            max-height: 0;
+            opacity: 0;
+            margin-top: 0;
+        }
+
+        .collapse-content.open {
+            max-height: 800px;
+            opacity: 1;
+            margin-top: 8px;
+        }
+
+        /* ===== 时间线容器 ===== */
+        .timeline-wrapper {
+            position: relative;
+            overflow: hidden;
+            border-radius: 12px;
+            background: rgba(235, 220, 210, 0.30);
+            border: 1px solid rgba(200, 180, 165, 0.10);
+            padding: 4px 0 4px 0;
+            transition: all 0.2s;
+        }
+
+        .timeline-scroll {
+            overflow-x: auto;
+            overflow-y: hidden;
+            padding: 8px 4px 8px 4px;
+            scroll-behavior: smooth;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .timeline-scroll::-webkit-scrollbar {
+            height: 4px;
+        }
+
+        .timeline-scroll::-webkit-scrollbar-track {
+            background: rgba(200, 180, 165, 0.10);
+            border-radius: 4px;
+        }
+
+        .timeline-scroll::-webkit-scrollbar-thumb {
+            background: rgba(180, 160, 145, 0.30);
+            border-radius: 4px;
+        }
+
+        .timeline-scroll::-webkit-scrollbar-thumb:hover {
+            background: rgba(160, 140, 125, 0.40);
+        }
+
+        .timeline-inner {
+            display: flex;
+            flex-direction: column;
+            min-width: 100%;
+            transition: all 0.3s ease;
+            transform-origin: top left;
+        }
+
+        .zoom-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 6px 0 10px 0;
+            border-bottom: 1px solid rgba(200, 180, 165, 0.10);
+            margin-bottom: 8px;
+        }
+
+        .zoom-controls .zoom-label {
+            font-size: 11px;
+            font-weight: 500;
+            color: #8a7a6a;
+            letter-spacing: 0.3px;
+            text-transform: uppercase;
+        }
+
+        .zoom-controls .zoom-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: 1px solid rgba(200, 180, 165, 0.20);
+            background: rgba(245, 235, 225, 0.50);
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 400;
+            color: #6a5545;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            font-family: inherit;
+            line-height: 1;
+            backdrop-filter: blur(4px);
+        }
+
+        .zoom-controls .zoom-btn:hover {
+            background: rgba(235, 220, 210, 0.60);
+            border-color: rgba(180, 160, 145, 0.30);
+        }
+
+        .zoom-controls .zoom-btn:active {
+            transform: scale(0.92);
+        }
+
+        .zoom-controls .zoom-level {
+            font-size: 12px;
+            font-weight: 500;
+            color: #2c1f15;
+            min-width: 44px;
+            text-align: center;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .zoom-controls .zoom-reset {
+            font-size: 11px;
+            color: #8a7a6a;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            padding: 4px 10px;
+            border-radius: 20px;
+            transition: 0.2s;
+            font-family: inherit;
+        }
+
+        .zoom-controls .zoom-reset:hover {
+            background: rgba(200, 180, 165, 0.12);
+            color: #5a4a3a;
+        }
+
+        /* ===== 时间线表格 ===== */
+        .timeline-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+            margin-top: 2px;
+            table-layout: fixed;
+        }
+
+        .timeline-table th {
+            text-align: left;
+            font-weight: 500;
+            color: #8a7a6a;
+            font-size: 10px;
+            padding: 4px 8px 8px 4px;
+            border-bottom: 1.5px solid rgba(200, 180, 165, 0.15);
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            position: sticky;
+            top: 0;
+            background: rgba(235, 220, 210, 0.30);
+            backdrop-filter: blur(4px);
+            z-index: 2;
+        }
+
+        .timeline-table th:first-child { width: 32%; min-width: 110px; }
+        .timeline-table th:nth-child(2) { width: 26%; min-width: 90px; }
+        .timeline-table th:nth-child(3) { width: 42%; min-width: 130px; }
+
+        .timeline-table td {
+            padding: 6px 8px 6px 4px;
+            border-bottom: 1px solid rgba(200, 180, 165, 0.08);
+            vertical-align: middle;
+        }
+
+        .timeline-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .timeline-table .label-cell {
+            color: #2c241c;
+            font-weight: 450;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        .timeline-table .date-theory {
+            color: #8a7a6a;
+            font-size: 12px;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+
+        .timeline-table .date-theory.highlight {
+            color: #4a6a5a;
+            font-weight: 500;
+        }
+
+        .timeline-table .date-actual input {
+            width: 100%;
+            padding: 4px 8px;
+            border: 1px solid rgba(200, 180, 165, 0.20);
+            border-radius: 8px;
+            font-size: 12px;
+            font-family: inherit;
+            background: rgba(245, 235, 225, 0.40);
+            transition: 0.2s;
+            outline: none;
+            min-width: 80px;
+            color: #2c241c;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .timeline-table .date-actual input:focus {
+            border-color: #b8957a;
+            background: rgba(250, 242, 235, 0.60);
+            box-shadow: 0 0 0 3px rgba(180, 140, 115, 0.06);
+        }
+
+        .timeline-table .date-actual input.changed {
+            background: rgba(210, 190, 160, 0.20);
+            border-color: #c4a080;
+        }
+
+        .card-actions {
+            margin-top: 16px;
+            display: flex;
+            gap: 6px;
+            justify-content: flex-end;
+            border-top: 1px solid rgba(200, 180, 165, 0.12);
+            padding-top: 14px;
+            flex-wrap: wrap;
+        }
+
+        /* ===== Owner 编辑 ===== */
+        .owner-edit {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .owner-edit input {
+            padding: 3px 12px;
+            border: 1px solid rgba(200, 180, 165, 0.20);
+            border-radius: 40px;
+            font-size: 12px;
+            font-family: inherit;
+            outline: none;
+            transition: 0.2s;
+            background: rgba(245, 235, 225, 0.30);
+            width: 110px;
+            color: #2c241c;
+        }
+
+        .owner-edit input:focus {
+            border-color: #b8957a;
+            background: rgba(250, 242, 235, 0.50);
+            box-shadow: 0 0 0 3px rgba(180, 140, 115, 0.06);
+        }
+
+        .owner-edit input::placeholder {
+            color: #aa9a8a;
+            font-style: italic;
+        }
+
+        .owner-edit .owner-save-btn {
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            color: #4a8a5a;
+            font-size: 14px;
+            padding: 2px 6px;
+            border-radius: 6px;
+            transition: 0.2s;
+            display: none;
+        }
+
+        .owner-edit .owner-save-btn:hover {
+            background: rgba(74, 138, 90, 0.10);
+        }
+
+        .owner-edit .owner-save-btn.visible {
+            display: block;
+        }
+
+        /* ===== 时间线视图 ===== */
+        .timeline-view {
+            display: none;
+        }
+
+        .timeline-view.active {
+            display: block;
+        }
+
+        .timeline-gantt {
+            background: rgba(245, 235, 225, 0.60);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 20px;
+            padding: 28px 24px 32px;
+            border: 1px solid rgba(200, 180, 165, 0.12);
+            box-shadow: 0 4px 20px rgba(120, 90, 65, 0.04);
+            overflow-x: auto;
+        }
+
+        .timeline-gantt .tl-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .timeline-gantt .tl-header h2 {
+            font-size: 17px;
+            font-weight: 600;
+            color: #2c1f15;
+        }
+
+        .timeline-gantt .tl-header .tl-hint {
+            font-size: 12px;
+            color: #8a7a6a;
+        }
+
+        .tl-month-labels {
+            display: flex;
+            border-bottom: 1.5px solid rgba(200, 180, 165, 0.15);
+            padding-bottom: 8px;
+            margin-bottom: 2px;
+            min-width: 800px;
+        }
+
+        .tl-month-label {
+            flex: 1;
+            text-align: center;
+            font-size: 12px;
+            font-weight: 500;
+            color: #8a7a6a;
+            border-right: 1px solid rgba(200, 180, 165, 0.08);
+            padding: 4px 0;
+            letter-spacing: 0.3px;
+        }
+
+        .tl-month-label:last-child { border-right: none; }
+
+        .tl-row {
+            display: flex;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(200, 180, 165, 0.08);
+            cursor: pointer;
+            transition: 0.15s;
+            min-width: 800px;
+            border-radius: 8px;
+            padding-left: 6px;
+            padding-right: 6px;
+        }
+
+        .tl-row:hover {
+            background: rgba(200, 180, 165, 0.08);
+        }
+
+        .tl-row .tl-name {
+            width: 210px;
+            flex-shrink: 0;
+            font-size: 13px;
+            font-weight: 500;
+            color: #2c1f15;
+            padding-right: 16px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tl-row .tl-name .tl-tier {
+            font-weight: 400;
+            font-size: 11px;
+            color: #8a7a6a;
+        }
+
+        .tl-row .tl-bar-wrapper {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            position: relative;
+            height: 32px;
+        }
+
+        .tl-row .tl-bar {
+            height: 18px;
+            border-radius: 6px;
+            min-width: 4px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.2s;
+            cursor: pointer;
+        }
+
+        .tl-row .tl-bar .tl-bar-label {
+            font-size: 10px;
+            color: white;
+            font-weight: 500;
+            white-space: nowrap;
+            padding: 0 6px;
+            opacity: 0.9;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.10);
+        }
+
+        .tl-row .tl-bar.status-red { background: linear-gradient(135deg, #b84a3a, #c96a5a) !important; }
+        .tl-row .tl-bar.status-yellow { background: linear-gradient(135deg, #b0803a, #c89a4a) !important; }
+        .tl-row .tl-bar.status-green { background: linear-gradient(135deg, #4a8a5a, #5aaa6a) !important; }
+        .tl-row .tl-bar.status-none { background: linear-gradient(135deg, #b8a898, #c8b8a8) !important; }
+
+        .tl-row .tl-date-label {
+            width: 120px;
+            flex-shrink: 0;
+            font-size: 12px;
+            color: #7a6555;
+            text-align: right;
+            padding-left: 12px;
+        }
+
+        .tl-row .tl-date-label .tl-actual-badge {
+            display: inline-block;
+            font-size: 10px;
+            background: rgba(210, 190, 160, 0.20);
+            color: #8a6a3a;
+            padding: 1px 10px;
+            border-radius: 40px;
+            margin-left: 4px;
+            border: 1px solid rgba(200, 180, 165, 0.15);
+        }
+
+        .tl-row .tl-status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+        .tl-row .tl-status-dot.s-red { background: #b84a3a; }
+        .tl-row .tl-status-dot.s-yellow { background: #c4903a; }
+        .tl-row .tl-status-dot.s-green { background: #4a8a5a; }
+        .tl-row .tl-status-dot.s-none { background: #b8a898; }
+
+        .status-legend {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+            font-size: 12px;
+            color: #7a6555;
+        }
+
+        .status-legend .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .status-legend .legend-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+        .status-legend .legend-dot.l-red { background: #b84a3a; }
+        .status-legend .legend-dot.l-yellow { background: #c4903a; }
+        .status-legend .legend-dot.l-green { background: #4a8a5a; }
+        .status-legend .legend-dot.l-none { background: #b8a898; }
+
+        .empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 60px 20px;
+            color: #aa9a8a;
+            font-size: 14px;
+        }
+
+        /* ===== 弹窗 ===== */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(44, 31, 21, 0.35);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: rgba(250, 242, 235, 0.92);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 28px;
+            padding: 40px 44px;
+            max-width: 500px;
+            width: 90%;
+            border: 1px solid rgba(200, 180, 165, 0.12);
+            box-shadow: 0 40px 80px rgba(44, 31, 21, 0.08), 0 8px 32px rgba(44, 31, 21, 0.04);
+            animation: modalIn 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        @keyframes modalIn {
+            from { opacity: 0; transform: scale(0.96) translateY(12px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .modal h2 {
+            font-size: 20px;
+            font-weight: 600;
+            color: #2c1f15;
+            letter-spacing: -0.3px;
+        }
+
+        .modal .sub {
+            color: #8a7a6a;
+            font-size: 13px;
+            margin-top: 4px;
+            margin-bottom: 24px;
+        }
+
+        .modal label {
+            display: block;
+            font-weight: 500;
+            font-size: 12px;
+            margin: 18px 0 4px;
+            color: #5a4a3a;
+            letter-spacing: 0.3px;
+            text-transform: uppercase;
+        }
+
+        .modal input,
+        .modal select {
+            width: 100%;
+            padding: 12px 16px;
+            border-radius: 12px;
+            border: 1px solid rgba(200, 180, 165, 0.20);
+            font-size: 14px;
+            font-family: inherit;
+            outline: none;
+            transition: 0.2s;
+            color: #2c241c;
+            background: rgba(245, 235, 225, 0.40);
+        }
+
+        .modal input:focus,
+        .modal select:focus {
+            border-color: #b8957a;
+            box-shadow: 0 0 0 3px rgba(180, 140, 115, 0.08);
+            background: rgba(250, 242, 235, 0.60);
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 28px;
+            justify-content: flex-end;
+        }
+
+        .btn-secondary {
+            background: rgba(200, 180, 165, 0.20);
+            color: #5a4a3a;
+            box-shadow: none;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(200, 180, 165, 0.30);
+            box-shadow: none;
+            transform: none;
+        }
+
+        .btn-danger {
+            background: #b84a3a;
+        }
+        .btn-danger:hover {
+            background: #9a3a2a;
+        }
+
+        /* ===== 滚动条 ===== */
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: rgba(200, 180, 165, 0.10); border-radius: 8px; }
+        ::-webkit-scrollbar-thumb { background: rgba(180, 160, 145, 0.25); border-radius: 8px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(160, 140, 125, 0.35); }
+
+        /* ===== 响应式 ===== */
+        @media (max-width: 768px) {
+            body { padding: 16px 20px; }
+            .collection-grid { grid-template-columns: 1fr; }
+            .modal { padding: 28px 20px; }
+            .stats-grid { grid-template-columns: 1fr 1fr; }
+            .app-header h1 { font-size: 20px; }
+            .app-header h1 .sub { display: none; }
+            .app-header { padding: 12px 16px; }
+            .tl-row .tl-name { width: 120px; font-size: 12px; }
+            .tl-row .tl-date-label { width: 80px; font-size: 11px; }
+            .tl-month-labels { min-width: 600px; }
+            .tl-row { min-width: 600px; }
+            .view-tab { padding: 8px 16px; font-size: 12px; }
+            .collection-card .status-strip {
+                margin: -20px -20px 16px -20px;
+            }
+            .collection-card {
+                padding: 20px 20px 24px;
+            }
+            .toolbar input,
+            .toolbar select {
+                flex: 1 1 100%;
+                min-width: 80px;
+            }
+            .card-header .name {
+                font-size: 15px;
+            }
+            .stat-card .value {
+                font-size: 22px;
+            }
+            .timeline-table th:first-child { width: 28%; min-width: 80px; }
+            .timeline-table th:nth-child(2) { width: 22%; min-width: 70px; }
+            .timeline-table th:nth-child(3) { width: 50%; min-width: 100px; }
+            .owner-edit input { width: 80px; }
+            .toolbar { padding: 10px 14px; }
+        }
+
+        @media (max-width: 480px) {
+            body { padding: 10px; }
+            .app-header .brand .logo-icon { width: 32px; height: 32px; font-size: 16px; }
+            .app-header h1 { font-size: 17px; }
+            .view-tabs { width: 100%; justify-content: center; }
+            .view-tab { padding: 8px 14px; font-size: 11px; }
+            .stats-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+            .stat-card { padding: 12px 14px; }
+            .stat-card .value { font-size: 20px; }
+            .zoom-controls .zoom-btn { width: 24px; height: 24px; font-size: 14px; }
+        }
+
+        /* ===== 回到顶部 ===== */
+        .back-to-top {
+            position: fixed;
+            bottom: 28px;
+            right: 28px;
+            background: rgba(245, 235, 225, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            color: #6d5238;
+            border: 1px solid rgba(200, 180, 165, 0.15);
+            border-radius: 40px;
+            padding: 10px 18px;
+            font-size: 13px;
+            font-weight: 500;
+            font-family: inherit;
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(120, 90, 65, 0.06);
+            transition: 0.25s ease;
+            display: none;
+            z-index: 100;
+        }
+
+        .back-to-top:hover {
+            background: rgba(250, 242, 235, 0.95);
+            box-shadow: 0 8px 32px rgba(120, 90, 65, 0.10);
+            transform: translateY(-2px);
+        }
+
+        .back-to-top.visible {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container" id="app">
+    <!-- 头部 -->
+    <header class="app-header">
+        <div class="brand">
+            <div class="logo-icon">W</div>
+            <h1>Wilson MKT <span class="sub">· 项目管理系统</span></h1>
+        </div>
+        <div class="header-right">
+            <span class="badge">📅 推算 · 实际</span>
+            <span class="badge" id="projectCountBadge">0 个项目</span>
+        </div>
+    </header>
+
+    <!-- 统计 -->
+    <div class="stats-grid" id="stats">
+        <div class="stat-card"><div class="label">📦 总项目</div><div class="value" id="totalCount">0</div></div>
+        <div class="stat-card"><div class="label"><span class="dot" style="background:#b84a3a;"></span> 红灯</div><div class="value" id="redCount">0</div></div>
+        <div class="stat-card"><div class="label"><span class="dot" style="background:#c4903a;"></span> 黄灯</div><div class="value" id="yellowCount">0</div></div>
+        <div class="stat-card"><div class="label"><span class="dot" style="background:#4a8a5a;"></span> 绿灯</div><div class="value" id="greenCount">0</div></div>
+    </div>
+
+    <!-- 视图切换 -->
+    <div class="view-tabs">
+        <button class="view-tab active" data-view="card">📋 项目日历</button>
+        <button class="view-tab" data-view="timeline">📊 全局时间线</button>
+    </div>
+
+    <!-- 工具栏 -->
+    <div class="toolbar" id="toolbar">
+        <input type="text" id="searchInput" placeholder="搜索项目..." />
+
+        <select id="yearFilter">
+            <option value="all">所有年份</option>
+            <option value="2026">2026</option>
+            <option value="2027">2027</option>
+            <option value="2028">2028</option>
+            <option value="2029">2029</option>
+            <option value="2030">2030</option>
+        </select>
+
+        <select id="seasonFilter">
+            <option value="all">所有季节</option>
+            <option value="SS">SS · 春夏</option>
+            <option value="FW">FW · 秋冬</option>
+        </select>
+
+        <select id="tierFilter">
+            <option value="all">所有 Tier</option>
+            <option value="T1">T1</option>
+            <option value="T2">T2</option>
+            <option value="T3">T3</option>
+            <option value="QS">QS</option>
+            <option value="PICKLEBALL">Pickleball</option>
+            <option value="Brand">Brand</option>
+            <option value="TBC">TBC</option>
+        </select>
+
+        <select id="statusFilter">
+            <option value="all">所有状态</option>
+            <option value="red">🔴 红灯</option>
+            <option value="yellow">🟡 黄灯</option>
+            <option value="green">🟢 绿灯</option>
+            <option value="none">⚪ 未标注</option>
+        </select>
+
+        <select id="ownerFilter">
+            <option value="all">所有 Owner</option>
+        </select>
+
+        <button class="btn" id="addBtn">＋ 新建项目</button>
+        <button class="btn btn-outline btn-sm" id="resetViewBtn" style="display:none;">↺ 清除高亮</button>
+    </div>
+
+    <!-- 卡片视图 -->
+    <div class="card-view" id="cardView">
+        <div class="collection-grid" id="cardGrid"></div>
+    </div>
+
+    <!-- 时间线视图 -->
+    <div class="timeline-view" id="timelineView">
+        <div class="timeline-gantt" id="timelineGantt">
+            <div class="tl-header">
+                <h2>所有项目 Launch 时间线</h2>
+                <span class="tl-hint">点击项目跳转到对应日历卡片</span>
+            </div>
+            <div class="status-legend">
+                <span style="font-weight:500; color:#5a4a3a; margin-right:4px;">状态</span>
+                <span class="legend-item"><span class="legend-dot l-red"></span> 红灯</span>
+                <span class="legend-item"><span class="legend-dot l-yellow"></span> 黄灯</span>
+                <span class="legend-item"><span class="legend-dot l-green"></span> 绿灯</span>
+                <span class="legend-item"><span class="legend-dot l-none"></span> 未标注</span>
+                <span style="margin-left:16px; font-weight:500; color:#5a4a3a;">季节</span>
+                <span class="legend-item"><span class="season-tag ss">SS</span> 春夏</span>
+                <span class="legend-item"><span class="season-tag fw">FW</span> 秋冬</span>
+            </div>
+            <div id="timelineContent"></div>
+        </div>
+    </div>
+</div>
+
+<!-- 回到顶部 -->
+<button class="back-to-top" id="backToTop">↑ 回到顶部</button>
+
+<!-- 弹窗 -->
+<div class="modal-overlay" id="modal">
+    <div class="modal">
+        <h2 id="modalTitle">编辑项目</h2>
+        <div class="sub" id="modalSub">修改 Launch Date 将自动重算所有推算节点</div>
+
+        <label>Collection Name</label>
+        <input type="text" id="editName" placeholder="例如: RF02" />
+
+        <label>所属 Tier</label>
+        <select id="editTier">
+            <option value="T1">T1</option>
+            <option value="T2">T2</option>
+            <option value="T3">T3</option>
+            <option value="QS">QS</option>
+            <option value="PICKLEBALL">Pickleball</option>
+            <option value="Brand">Brand</option>
+            <option value="TBC">TBC</option>
+        </select>
+
+        <label>Launch Date</label>
+        <input type="date" id="editLaunchDate" />
+
+        <label>类别 (Category)</label>
+        <input type="text" id="editCategory" placeholder="例如: RKT / APP / FTW" />
+
+        <label>季节</label>
+        <select id="editSeason">
+            <option value="SS">SS · 春夏</option>
+            <option value="FW">FW · 秋冬</option>
+        </select>
+
+        <label>Project Owner</label>
+        <input type="text" id="editOwner" placeholder="例如: Janice / Jessie / Leon" />
+
+        <div class="modal-actions">
+            <button class="btn btn-secondary" id="modalCancel">取消</button>
+            <button class="btn btn-danger" id="modalDelete" style="display:none;">删除</button>
+            <button class="btn" id="modalSave">保存</button>
+        </div>
+    </div>
+</div>
+
+<script>
+(function() {
+    // ---------- 数据 ----------
+    let projects = [
+        { id: 'p1', name: 'P羊年礼盒-GOG', tier: 'QS', category: 'RKT', launch: '2026-12-15', actuals: {}, status: 'none', season: 'FW', owner: '' },
+        { id: 'p2', name: 'AO', tier: 'T2', category: 'APP', launch: '2026-12-19', actuals: {}, status: 'none', season: 'FW', owner: '' },
+        { id: 'p3', name: 'Saby Tiger - AO', tier: 'QS', category: 'RKT', launch: '2027-01-15', actuals: {}, status: 'none', season: 'FW', owner: '' },
+        { id: 'p4', name: 'WSP TENNIS FEVER', tier: 'T1', category: 'APP', launch: '2027-01-22', actuals: {}, status: 'none', season: 'FW', owner: '' },
+        { id: 'p5', name: '金玄剑-GOG', tier: 'T3', category: 'RKT', launch: '2027-02-01', actuals: {}, status: 'none', season: 'FW', owner: '' },
+        { id: 'p6', name: 'Tennis Fever', tier: 'T2', category: 'APP', launch: '2027-02-25', actuals: {}, status: 'none', season: 'FW', owner: '' },
+        { id: 'p7', name: 'RF02', tier: 'T1', category: 'RKT', launch: '2027-03-01', actuals: {}, status: 'none', season: 'SS', owner: '' },
+        { id: 'p8', name: 'Training', tier: 'T3', category: 'APP', launch: '2027-03-19', actuals: {}, status: 'none', season: 'SS', owner: '' },
+        { id: 'p9', name: 'RG HG - Clay', tier: 'T2', category: 'RKT', launch: '2027-04-01', actuals: {}, status: 'none', season: 'SS', owner: '' },
+        { id: 'p10', name: 'Tennis Fushion Ⅱ', tier: 'T2', category: 'APP', launch: '2027-04-09', actuals: {}, status: 'none', season: 'SS', owner: '' },
+        { id: 'p11', name: 'Clay', tier: 'T2', category: 'APP', launch: '2027-04-09', actuals: {}, status: 'none', season: 'SS', owner: '' },
+        { id: 'p12', name: 'Tennis Fushion Ⅲ', tier: 'T2', category: 'APP', launch: '2027-04-30', actuals: {}, status: 'none', season: 'SS', owner: '' },
+        { id: 'p13', name: 'WSP tennis Symphony', tier: 'T3', category: 'APP', launch: '2027-05-21', actuals: {}, status: 'none', season: 'SS', owner: '' },
+        { id: 'p14', name: 'Grass', tier: 'T2', category: 'APP', launch: '2027-05-21', actuals: {}, status: 'none', season: 'SS', owner: '' },
+        { id: 'p15', name: 'Blade', tier: 'T2', category: 'RKT', launch: '2027-06-01', actuals: {}, status: 'none', season: 'SS', owner: '' },
+        { id: 'p16', name: 'P', tier: 'T2', category: 'RKT', launch: '2027-06-15', actuals: {}, status: 'none', season: 'SS', owner: '' },
+        { id: 'p17', name: 'Pickleball - Recreation', tier: 'PICKLEBALL', category: 'RKT', launch: '2027-01-15', actuals: {}, status: 'none', season: 'FW', owner: '' },
+        { id: 'p18', name: 'Pickleball - Villain', tier: 'PICKLEBALL', category: 'RKT', launch: '2027-03-15', actuals: {}, status: 'none', season: 'SS', owner: '' },
+        { id: 'p19', name: 'Pickleball - Vesper', tier: 'PICKLEBALL', category: 'RKT', launch: '2027-10-15', actuals: {}, status: 'none', season: 'FW', owner: '' },
+        { id: 'p20', name: 'WSP (USO)', tier: 'TBC', category: 'APP', launch: '2027-08-12', actuals: {}, status: 'none', season: 'FW', owner: '' },
+        { id: 'p21', name: 'WSP (China Season)', tier: 'TBC', category: 'APP', launch: '2027-09-23', actuals: {}, status: 'none', season: 'FW', owner: '' },
+        { id: 'p22', name: 'Fall layers', tier: 'TBC', category: 'APP', launch: '2027-10-14', actuals: {}, status: 'none', season: 'FW', owner: '' },
+        { id: 'p23', name: 'Holiday drop', tier: 'TBC', category: 'APP', launch: '2027-11-04', actuals: {}, status: 'none', season: 'FW', owner: '' },
+        { id: 'p24', name: 'Intrigue 2', tier: 'T1', category: 'FTW', launch: '2027-04-29', actuals: {}, status: 'none', season: 'SS', owner: '' },
+        { id: 'p25', name: '带着球拍去旅行', tier: 'T2', category: 'APP', launch: '2026-12-19', actuals: {}, status: 'none', season: 'FW', owner: '' },
+        { id: 'p26', name: 'Ultra v5', tier: 'T3', category: 'RKT', launch: '2027-01-10', actuals: {}, status: 'none', season: 'FW', owner: '' },
+    ];
+
+    // ---------- 折叠状态 ----------
+    const collapseState = new Map();
+
+    function isCollapsed(projectId) {
+        return collapseState.get(projectId) !== false;
+    }
+
+    function toggleCollapse(projectId) {
+        const current = isCollapsed(projectId);
+        collapseState.set(projectId, !current);
+        try {
+            const obj = {};
+            for (const [k, v] of collapseState) {
+                obj[k] = v;
+            }
+            localStorage.setItem('wilson_collapse_state', JSON.stringify(obj));
+        } catch (e) {}
+        applyFiltersAndRender();
+    }
+
+    function loadCollapseState() {
+        try {
+            const raw = localStorage.getItem('wilson_collapse_state');
+            if (raw) {
+                const obj = JSON.parse(raw);
+                for (const [k, v] of Object.entries(obj)) {
+                    collapseState.set(k, v);
+                }
+            }
+        } catch (e) {}
+    }
+    loadCollapseState();
+
+    // ---------- 缩放状态 ----------
+    const zoomState = new Map();
+
+    function getZoom(projectId) {
+        return zoomState.get(projectId) || 1.0;
+    }
+
+    function setZoom(projectId, level) {
+        const clamped = Math.min(2.0, Math.max(0.5, level));
+        zoomState.set(projectId, clamped);
+        try {
+            const obj = {};
+            for (const [k, v] of zoomState) {
+                obj[k] = v;
+            }
+            localStorage.setItem('wilson_zoom_state', JSON.stringify(obj));
+        } catch (e) {}
+        applyFiltersAndRender();
+    }
+
+    function resetZoom(projectId) {
+        zoomState.delete(projectId);
+        try {
+            const obj = {};
+            for (const [k, v] of zoomState) {
+                obj[k] = v;
+            }
+            localStorage.setItem('wilson_zoom_state', JSON.stringify(obj));
+        } catch (e) {}
+        applyFiltersAndRender();
+    }
+
+    function loadZoomState() {
+        try {
+            const raw = localStorage.getItem('wilson_zoom_state');
+            if (raw) {
+                const obj = JSON.parse(raw);
+                for (const [k, v] of Object.entries(obj)) {
+                    zoomState.set(k, v);
+                }
+            }
+        } catch (e) {}
+    }
+    loadZoomState();
+
+    // ---------- 工具函数 ----------
+    function addMonths(dateStr, months) {
+        if (!dateStr) return '';
+        const d = new Date(dateStr);
+        if (isNaN(d.getTime())) return '';
+        d.setMonth(d.getMonth() + months);
+        const targetMonth = d.getMonth();
+        const testDate = new Date(d);
+        testDate.setMonth(targetMonth + 1, 0);
+        if (d.getDate() > testDate.getDate()) d.setDate(testDate.getDate());
+        return d.toISOString().slice(0, 10);
+    }
+
+    function formatDate(dateStr) {
+        if (!dateStr) return '—';
+        const d = new Date(dateStr);
+        if (isNaN(d.getTime())) return dateStr;
+        return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    }
+
+    function parseDate(dateStr) {
+        if (!dateStr) return null;
+        const d = new Date(dateStr);
+        return isNaN(d.getTime()) ? null : d;
+    }
+
+    function getYearFromDate(dateStr) {
+        if (!dateStr) return null;
+        const d = parseDate(dateStr);
+        return d ? d.getFullYear() : null;
+    }
+
+    const TIMELINE_DEFS = [
+        { label: 'Launch 前 8 个月', offset: -8, highlight: true },
+        { label: 'Launch 前 7 个月', offset: -7, highlight: false },
+        { label: 'Launch 前 6.5 个月', offset: -6.5, highlight: false },
+        { label: 'Launch 前 6 个月', offset: -6, highlight: false },
+        { label: 'Launch 前 5 个月', offset: -5, highlight: false },
+        { label: 'Launch 前 4 个月', offset: -4, highlight: false },
+        { label: 'Launch 前 2 个月', offset: -2, highlight: false },
+        { label: '🚀 Launch Date', offset: 0, highlight: true },
+    ];
+
+    function getTimelineNodes(launch) {
+        if (!launch) return [];
+        return TIMELINE_DEFS.map(def => ({
+            label: def.label,
+            offset: def.offset,
+            theory: addMonths(launch, def.offset),
+            highlight: def.highlight,
+        }));
+    }
+
+    function getActual(project, label) {
+        if (!project.actuals) return '';
+        return project.actuals[label] || '';
+    }
+
+    function setActual(project, label, value) {
+        if (!project.actuals) project.actuals = {};
+        if (value && value.trim() !== '') {
+            project.actuals[label] = value.trim();
+        } else {
+            delete project.actuals[label];
+        }
+        saveToLocalStorage();
+    }
+
+    function getStatusLabel(status) {
+        const map = { red: '🔴 红灯', yellow: '🟡 黄灯', green: '🟢 绿灯', none: '⚪ 未标注' };
+        return map[status] || map.none;
+    }
+
+    function getSeasonLabel(season) {
+        const map = { SS: 'SS', FW: 'FW' };
+        return map[season] || '—';
+    }
+
+    function getSeasonTagClass(season) {
+        if (season === 'SS') return 'season-tag ss';
+        if (season === 'FW') return 'season-tag fw';
+        return 'season-tag unknown';
+    }
+
+    // ---------- localStorage ----------
+    function saveToLocalStorage() {
+        try { localStorage.setItem('wilson_projects_v5', JSON.stringify(projects)); } catch (e) {}
+    }
+
+    function loadFromLocalStorage() {
+        try {
+            const raw = localStorage.getItem('wilson_projects_v5');
+            if (raw) {
+                const parsed = JSON.parse(raw);
+                if (Array.isArray(parsed) && parsed.length > 0) {
+                    for (const p of parsed) {
+                        if (!p.status) p.status = 'none';
+                        if (!p.actuals) p.actuals = {};
+                        if (!p.season) p.season = 'SS';
+                        if (p.owner === undefined) p.owner = '';
+                    }
+                    projects = parsed;
+                    return true;
+                }
+            }
+        } catch (e) {}
+        return false;
+    }
+
+    if (!loadFromLocalStorage()) saveToLocalStorage();
+
+    // ---------- 状态 ----------
+    let currentView = 'card';
+    let highlightProjectId = null;
+
+    // ---------- 渲染 ----------
+    function renderCardView(filteredProjects) {
+        const grid = document.getElementById('cardGrid');
+        if (filteredProjects.length === 0) {
+            grid.innerHTML = `<div class="empty-state">没有找到匹配的项目</div>`;
+            return;
+        }
+
+        let html = '';
+        for (const p of filteredProjects) {
+            const nodes = getTimelineNodes(p.launch);
+            const tierColors = { T1: '#6d5238', T2: '#4a7a5a', T3: '#8a6b4a', QS: '#7a5a8a', PICKLEBALL: '#8a5a6a', Brand: '#4a7a7a', TBC: '#7a7a6a' };
+            const tierColor = tierColors[p.tier] || '#7a7a6a';
+            const highlightClass = (highlightProjectId === p.id) ? 'highlight-card' : '';
+            const status = p.status || 'none';
+            const statusStripClass = `status-strip s-${status}`;
+            const season = p.season || 'SS';
+            const seasonClass = getSeasonTagClass(season);
+
+            const redActive = status === 'red' ? 'active' : '';
+            const yellowActive = status === 'yellow' ? 'active' : '';
+            const greenActive = status === 'green' ? 'active' : '';
+            const noneActive = status === 'none' ? 'active' : '';
+
+            const zoom = getZoom(p.id);
+            const zoomPercent = Math.round(zoom * 100);
+
+            const collapsed = isCollapsed(p.id);
+            const contentClass = collapsed ? '' : 'open';
+            const iconClass = collapsed ? '' : 'open';
+            const nodeCount = nodes.length;
+
+            const ownerDisplay = p.owner && p.owner.trim() !== '' ? p.owner.trim() : '未指定';
+            const ownerClass = p.owner && p.owner.trim() !== '' ? 'owner-tag' : 'owner-tag empty';
+
+            html += `
+                <div class="collection-card ${highlightClass}" id="card-${p.id}" data-id="${p.id}">
+                    <div class="${statusStripClass}"></div>
+                    <div class="card-header">
+                        <div class="card-header-left">
+                            <span class="name">${p.name}</span>
+                            <span class="tier-tag" style="color:${tierColor};">${p.tier}</span>
+                            <span class="${seasonClass}">${getSeasonLabel(season)}</span>
+                            <span class="${ownerClass}">👤 ${ownerDisplay}</span>
+                        </div>
+                        <div class="status-picker" data-project-id="${p.id}">
+                            <span class="status-label">状态</span>
+                            <button class="status-btn s-red ${redActive}" data-status="red" title="红灯">●</button>
+                            <button class="status-btn s-yellow ${yellowActive}" data-status="yellow" title="黄灯">●</button>
+                            <button class="status-btn s-green ${greenActive}" data-status="green" title="绿灯">●</button>
+                            <button class="status-btn s-none ${noneActive}" data-status="none" title="未标注">○</button>
+                        </div>
+                    </div>
+                    <div class="card-meta">
+                        <span>📂 ${p.category || '—'}</span>
+                        <span>📅 <span class="launch-date">${p.launch || '未设定'}</span></span>
+                        <span>⏳ 前8月: ${addMonths(p.launch, -8) || '—'}</span>
+                        <span>${getStatusLabel(status)}</span>
+                        <span style="display:flex; align-items:center; gap:4px;">
+                            👤
+                            <span class="owner-edit" data-project-id="${p.id}">
+                                <input type="text" value="${p.owner || ''}" placeholder="输入 Owner" data-owner-input="${p.id}" />
+                                <button class="owner-save-btn" data-owner-save="${p.id}" title="保存">✓</button>
+                            </span>
+                        </span>
+                    </div>
+
+                    <!-- 折叠标题 -->
+                    <div class="collapse-header" data-project="${p.id}" data-toggle>
+                        <span class="collapse-label">
+                            📋 时间线详情
+                            <span class="count-badge">${nodeCount} 个节点</span>
+                        </span>
+                        <span class="collapse-icon ${iconClass}">▾</span>
+                    </div>
+
+                    <!-- 折叠内容 -->
+                    <div class="collapse-content ${contentClass}">
+                        <div class="timeline-wrapper">
+                            <div class="zoom-controls">
+                                <span class="zoom-label">缩放</span>
+                                <button class="zoom-btn" data-action="zoom-out" data-project="${p.id}" title="缩小">−</button>
+                                <span class="zoom-level" id="zoom-level-${p.id}">${zoomPercent}%</span>
+                                <button class="zoom-btn" data-action="zoom-in" data-project="${p.id}" title="放大">+</button>
+                                <button class="zoom-reset" data-action="zoom-reset" data-project="${p.id}">重置</button>
+                            </div>
+                            <div class="timeline-scroll" id="timeline-scroll-${p.id}">
+                                <div class="timeline-inner" id="timeline-inner-${p.id}" style="transform: scale(${zoom}); transform-origin: top left; width: ${100 / zoom}%;">
+                                    <table class="timeline-table">
+                                        <thead>
+                                            <tr>
+                                                <th>节点</th>
+                                                <th>推算日期</th>
+                                                <th>实际日期</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                            `;
+
+            for (const node of nodes) {
+                const actualVal = getActual(p, node.label);
+                const theoryClass = node.highlight ? 'date-theory highlight' : 'date-theory';
+                const changedClass = actualVal && actualVal !== node.theory ? 'changed' : '';
+                html += `
+                    <tr>
+                        <td class="label-cell">${node.label}</td>
+                        <td class="${theoryClass}">${node.theory || '—'}</td>
+                        <td class="date-actual">
+                            <input type="date" value="${actualVal || ''}"
+                                   data-project-id="${p.id}" data-label="${node.label}" class="${changedClass}" />
+                        </td>
+                    </tr>
+                `;
+            }
+
+            html += `
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card-actions">
+                        <button class="btn btn-ghost btn-sm" data-edit="${p.id}">✎ 编辑</button>
+                        <button class="btn btn-ghost btn-sm" data-reset="${p.id}" style="color:#b84a3a;">↺ 重置日期</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        grid.innerHTML = html;
+        bindCardEvents();
+        updateOwnerFilter();
+    }
+
+    function bindCardEvents() {
+        document.querySelectorAll('[data-toggle]').forEach(header => {
+            header.addEventListener('click', function(e) {
+                e.stopPropagation();
+                const projectId = this.dataset.project;
+                toggleCollapse(projectId);
+            });
+        });
+
+        document.querySelectorAll('.date-actual input[type="date"]').forEach(input => {
+            input.addEventListener('change', function() {
+                const projectId = this.dataset.projectId;
+                const label = this.dataset.label;
+                const project = projects.find(p => p.id === projectId);
+                if (project) {
+                    setActual(project, label, this.value);
+                    const node = getTimelineNodes(project.launch).find(n => n.label === label);
+                    if (node && this.value !== node.theory) this.classList.add('changed');
+                    else this.classList.remove('changed');
+                }
+            });
+        });
+
+        document.querySelectorAll('.status-picker').forEach(picker => {
+            const projectId = picker.dataset.projectId;
+            picker.querySelectorAll('.status-btn').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const status = this.dataset.status;
+                    const project = projects.find(p => p.id === projectId);
+                    if (project) {
+                        project.status = status;
+                        saveToLocalStorage();
+                        picker.querySelectorAll('.status-btn').forEach(b => b.classList.remove('active'));
+                        this.classList.add('active');
+                        const card = picker.closest('.collection-card');
+                        const strip = card.querySelector('.status-strip');
+                        strip.className = `status-strip s-${status}`;
+                        applyFiltersAndRender();
+                    }
+                });
+            });
+        });
+
+        document.querySelectorAll('[data-owner-input]').forEach(input => {
+            const projectId = input.dataset.ownerInput;
+            const saveBtn = document.querySelector(`[data-owner-save="${projectId}"]`);
+
+            input.addEventListener('input', function() {
+                if (saveBtn) saveBtn.classList.add('visible');
+            });
+
+            input.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    saveOwner(projectId, this.value);
+                }
+                if (e.key === 'Escape') {
+                    const project = projects.find(p => p.id === projectId);
+                    this.value = project ? project.owner || '' : '';
+                    if (saveBtn) saveBtn.classList.remove('visible');
+                }
+            });
+
+            input.addEventListener('blur', function() {
+                setTimeout(() => {
+                    if (saveBtn && !saveBtn.matches(':hover')) {
+                        const project = projects.find(p => p.id === projectId);
+                        if (project && this.value !== project.owner) {
+                            saveOwner(projectId, this.value);
+                        }
+                        if (saveBtn) saveBtn.classList.remove('visible');
+                    }
+                }, 200);
+            });
+
+            if (saveBtn) {
+                saveBtn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const inputEl = document.querySelector(`[data-owner-input="${projectId}"]`);
+                    if (inputEl) {
+                        saveOwner(projectId, inputEl.value);
+                        this.classList.remove('visible');
+                    }
+                });
+            }
+        });
+
+        document.querySelectorAll('.zoom-btn').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                const projectId = this.dataset.project;
+                const action = this.dataset.action;
+                const currentZoom = getZoom(projectId);
+                let newZoom = currentZoom;
+                if (action === 'zoom-in') newZoom = Math.min(2.0, currentZoom + 0.15);
+                else if (action === 'zoom-out') newZoom = Math.max(0.5, currentZoom - 0.15);
+                setZoom(projectId, newZoom);
+            });
+        });
+
+        document.querySelectorAll('.zoom-reset').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                const projectId = this.dataset.project;
+                resetZoom(projectId);
+            });
+        });
+
+        document.querySelectorAll('[data-edit]').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                openEditModal(this.dataset.edit);
+            });
+        });
+
+        document.querySelectorAll('[data-reset]').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                const projectId = this.dataset.reset;
+                const project = projects.find(p => p.id === projectId);
+                if (project && confirm(`确定要重置 "${project.name}" 的所有实际日期吗？`)) {
+                    project.actuals = {};
+                    saveToLocalStorage();
+                    applyFiltersAndRender();
+                }
+            });
+        });
+    }
+
+    function saveOwner(projectId, value) {
+        const project = projects.find(p => p.id === projectId);
+        if (project) {
+            project.owner = value.trim();
+            saveToLocalStorage();
+            applyFiltersAndRender();
+        }
+    }
+
+    function updateOwnerFilter() {
+        const ownerSet = new Set();
+        for (const p of projects) {
+            if (p.owner && p.owner.trim() !== '') {
+                ownerSet.add(p.owner.trim());
+            }
+        }
+        const sortedOwners = Array.from(ownerSet).sort();
+        const select = document.getElementById('ownerFilter');
+        const currentValue = select.value;
+        select.innerHTML = '<option value="all">所有 Owner</option>';
+        for (const owner of sortedOwners) {
+            select.innerHTML += `<option value="${owner}">${owner}</option>`;
+        }
+        if (currentValue && sortedOwners.includes(currentValue)) {
+            select.value = currentValue;
+        } else {
+            select.value = 'all';
+        }
+    }
+
+    // ---------- 时间线视图 ----------
+    function renderTimelineView(filteredProjects) {
+        const container = document.getElementById('timelineContent');
+        if (filteredProjects.length === 0) {
+            container.innerHTML = `<div class="empty-state">没有找到匹配的项目</div>`;
+            return;
+        }
+
+        const sorted = [...filteredProjects].sort((a, b) => {
+            const da = parseDate(a.launch), db = parseDate(b.launch);
+            if (!da && !db) return 0;
+            if (!da) return 1;
+            if (!db) return -1;
+            return da - db;
+        });
+
+        let minDate = null, maxDate = null;
+        for (const p of sorted) {
+            const launchDate = parseDate(p.launch);
+            if (!launchDate) continue;
+            const start = parseDate(addMonths(p.launch, -8));
+            if (start && (!minDate || start < minDate)) minDate = start;
+            if (!maxDate || launchDate > maxDate) maxDate = launchDate;
+        }
+
+        if (!minDate || !maxDate) {
+            container.innerHTML = `<div class="empty-state">缺少有效的日期数据</div>`;
+            return;
+        }
+
+        const startDate = new Date(minDate);
+        startDate.setMonth(startDate.getMonth() - 1);
+        const endDate = new Date(maxDate);
+        endDate.setMonth(endDate.getMonth() + 1);
+
+        const totalDays = Math.ceil((endDate - startDate) / (1000 * 60 * 60 * 24));
+        if (totalDays <= 0) {
+            container.innerHTML = `<div class="empty-state">日期范围异常</div>`;
+            return;
+        }
+
+        let monthLabels = [];
+        const cur = new Date(startDate);
+        cur.setDate(1);
+        while (cur <= endDate) {
+            monthLabels.push(`${cur.getFullYear()}-${String(cur.getMonth()+1).padStart(2,'0')}`);
+            cur.setMonth(cur.getMonth() + 1);
+        }
+
+        const getX = (dateStr) => {
+            const d = parseDate(dateStr);
+            if (!d) return 0;
+            const diff = d - startDate;
+            return Math.max(0, (diff / (1000 * 60 * 60 * 24)) / totalDays * 100);
+        };
+
+        const getWidth = (startStr, endStr) => {
+            const s = parseDate(startStr), e = parseDate(endStr);
+            if (!s || !e) return 0;
+            const diff = e - s;
+            return Math.max(0.5, (diff / (1000 * 60 * 60 * 24)) / totalDays * 100);
+        };
+
+        let html = `<div class="tl-month-labels">${monthLabels.map(m => `<div class="tl-month-label">${m}</div>`).join('')}</div>`;
+
+        for (const p of sorted) {
+            const launchDate = parseDate(p.launch);
+            if (!launchDate) continue;
+            const start8 = addMonths(p.launch, -8);
+            const status = p.status || 'none';
+            const actualLaunch = getActual(p, '🚀 Launch Date');
+            const hasActual = actualLaunch && actualLaunch !== p.launch;
+            const season = p.season || 'SS';
+            const ownerDisplay = p.owner && p.owner.trim() !== '' ? p.owner.trim() : '—';
+
+            html += `
+                <div class="tl-row" data-project-id="${p.id}" onclick="window.jumpToProject('${p.id}')">
+                    <div class="tl-name">
+                        <span class="tl-status-dot s-${status}"></span>
+                        ${p.name}
+                        <span class="tl-tier">${p.tier}</span>
+                        <span class="${getSeasonTagClass(season)}" style="font-size:9px; padding:1px 10px;">${getSeasonLabel(season)}</span>
+                        <span style="font-size:10px; color:#7a6555; background:rgba(200,180,165,0.15); padding:0 8px; border-radius:40px;">${ownerDisplay}</span>
+                    </div>
+                    <div class="tl-bar-wrapper">
+                        <div class="tl-bar status-${status}" style="left:${getX(start8)}%; width:${Math.max(getWidth(start8, p.launch), 1)}%;">
+                            <span class="tl-bar-label">${p.launch ? formatDate(p.launch) : '—'}</span>
+                        </div>
+                    </div>
+                    <div class="tl-date-label">
+                        ${formatDate(p.launch)}
+                        ${hasActual ? `<span class="tl-actual-badge">实际 ${formatDate(actualLaunch)}</span>` : ''}
+                    </div>
+                </div>
+            `;
+        }
+
+        container.innerHTML = html;
+    }
+
+    // ---------- 筛选 ----------
+    function applyFiltersAndRender() {
+        const search = document.getElementById('searchInput').value.toLowerCase().trim();
+        const tierFilter = document.getElementById('tierFilter').value;
+        const statusFilter = document.getElementById('statusFilter').value;
+        const yearFilter = document.getElementById('yearFilter').value;
+        const seasonFilter = document.getElementById('seasonFilter').value;
+        const ownerFilter = document.getElementById('ownerFilter').value;
+
+        const filtered = projects.filter(p => {
+            const matchName = p.name.toLowerCase().includes(search);
+            const matchTier = tierFilter === 'all' || p.tier === tierFilter;
+            const matchStatus = statusFilter === 'all' || p.status === statusFilter;
+            const pYear = getYearFromDate(p.launch);
+            const matchYear = yearFilter === 'all' || (pYear && String(pYear) === yearFilter);
+            const matchSeason = seasonFilter === 'all' || p.season === seasonFilter;
+            const matchOwner = ownerFilter === 'all' || (p.owner && p.owner.trim() === ownerFilter);
+            return matchName && matchTier && matchStatus && matchYear && matchSeason && matchOwner;
+        });
+
+        document.getElementById('totalCount').textContent = projects.length;
+        document.getElementById('redCount').textContent = projects.filter(p => p.status === 'red').length;
+        document.getElementById('yellowCount').textContent = projects.filter(p => p.status === 'yellow').length;
+        document.getElementById('greenCount').textContent = projects.filter(p => p.status === 'green').length;
+        document.getElementById('projectCountBadge').textContent = `${projects.length} 个项目`;
+
+        if (currentView === 'card') renderCardView(filtered);
+        else renderTimelineView(filtered);
+
+        if (highlightProjectId && currentView === 'card') {
+            setTimeout(() => {
+                const el = document.getElementById(`card-${highlightProjectId}`);
+                if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                document.getElementById('resetViewBtn').style.display = 'inline-block';
+            }, 100);
+        } else {
+            document.getElementById('resetViewBtn').style.display = 'none';
+        }
+    }
+
+    // ---------- 跳转 ----------
+    window.jumpToProject = function(projectId) {
+        switchView('card');
+        highlightProjectId = projectId;
+        document.getElementById('searchInput').value = '';
+        document.getElementById('tierFilter').value = 'all';
+        document.getElementById('statusFilter').value = 'all';
+        document.getElementById('yearFilter').value = 'all';
+        document.getElementById('seasonFilter').value = 'all';
+        document.getElementById('ownerFilter').value = 'all';
+        applyFiltersAndRender();
+    };
+
+    // ---------- 视图切换 ----------
+    function switchView(view) {
+        currentView = view;
+        document.querySelectorAll('.view-tab').forEach(tab => {
+            tab.classList.toggle('active', tab.dataset.view === view);
+        });
+        document.getElementById('cardView').style.display = view === 'card' ? 'block' : 'none';
+        document.getElementById('timelineView').classList.toggle('active', view === 'timeline');
+        if (view === 'timeline') { highlightProjectId = null; document.getElementById('resetViewBtn').style.display = 'none'; }
+        applyFiltersAndRender();
+    }
+
+    // ---------- 弹窗 ----------
+    let currentEditId = null;
+
+    function openEditModal(id) {
+        const p = projects.find(proj => proj.id === id);
+        if (!p) return;
+        currentEditId = id;
+        document.getElementById('modalTitle').textContent = '编辑项目';
+        document.getElementById('modalSub').textContent = '修改 Launch Date 将自动重算所有推算节点';
+        document.getElementById('editName').value = p.name;
+        document.getElementById('editTier').value = p.tier;
+        document.getElementById('editLaunchDate').value = p.launch || '';
+        document.getElementById('editCategory').value = p.category || '';
+        document.getElementById('editSeason').value = p.season || 'SS';
+        document.getElementById('editOwner').value = p.owner || '';
+        document.getElementById('modalDelete').style.display = 'inline-block';
+        document.getElementById('modal').classList.add('active');
+    }
+
+    function openCreateModal() {
+        currentEditId = null;
+        document.getElementById('modalTitle').textContent = '新建项目';
+        document.getElementById('modalSub').textContent = '填写信息后保存，将自动推算时间节点';
+        document.getElementById('editName').value = '';
+        document.getElementById('editTier').value = 'T2';
+        document.getElementById('editLaunchDate').value = '';
+        document.getElementById('editCategory').value = '';
+        document.getElementById('editSeason').value = 'SS';
+        document.getElementById('editOwner').value = '';
+        document.getElementById('modalDelete').style.display = 'none';
+        document.getElementById('modal').classList.add('active');
+    }
+
+    function closeModal() {
+        document.getElementById('modal').classList.remove('active');
+        currentEditId = null;
+    }
+
+    function saveProject() {
+        const name = document.getElementById('editName').value.trim();
+        const tier = document.getElementById('editTier').value;
+        const launch = document.getElementById('editLaunchDate').value;
+        const category = document.getElementById('editCategory').value.trim();
+        const season = document.getElementById('editSeason').value;
+        const owner = document.getElementById('editOwner').value.trim();
+
+        if (!name) { alert('请输入 Collection Name'); return; }
+        if (!launch) { alert('请选择 Launch Date'); return; }
+
+        if (currentEditId) {
+            const p = projects.find(proj => proj.id === currentEditId);
+            if (p) {
+                p.name = name;
+                p.tier = tier;
+                p.launch = launch;
+                p.category = category || p.category;
+                p.season = season;
+                p.owner = owner;
+            }
+        } else {
+            projects.push({
+                id: 'p' + Date.now(),
+                name,
+                tier,
+                category: category || '—',
+                launch,
+                actuals: {},
+                status: 'none',
+                season,
+                owner
+            });
+        }
+        saveToLocalStorage();
+        closeModal();
+        applyFiltersAndRender();
+    }
+
+    function deleteProject() {
+        if (!currentEditId) return;
+        if (!confirm('确定要删除这个项目吗？')) return;
+        projects = projects.filter(p => p.id !== currentEditId);
+        saveToLocalStorage();
+        closeModal();
+        applyFiltersAndRender();
+    }
+
+    // ---------- 事件绑定 ----------
+    document.addEventListener('DOMContentLoaded', function() {
+        document.querySelectorAll('.view-tab').forEach(tab => {
+            tab.addEventListener('click', function() { switchView(this.dataset.view); });
+        });
+
+        ['searchInput', 'tierFilter', 'statusFilter', 'yearFilter', 'seasonFilter', 'ownerFilter'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) {
+                el.addEventListener('input', applyFiltersAndRender);
+                el.addEventListener('change', applyFiltersAndRender);
+            }
+        });
+
+        document.getElementById('addBtn').addEventListener('click', openCreateModal);
+
+        document.getElementById('resetViewBtn').addEventListener('click', function() {
+            highlightProjectId = null;
+            this.style.display = 'none';
+            applyFiltersAndRender();
+        });
+
+        document.getElementById('modalCancel').addEventListener('click', closeModal);
+        document.getElementById('modalSave').addEventListener('click', saveProject);
+        document.getElementById('modalDelete').addEventListener('click', deleteProject);
+        document.getElementById('modal').addEventListener('click', function(e) { if (e.target === this) closeModal(); });
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') closeModal();
+            if (e.key === 'Enter' && document.getElementById('modal').classList.contains('active')) saveProject();
+        });
+
+        const backBtn = document.getElementById('backToTop');
+        window.addEventListener('scroll', () => backBtn.classList.toggle('visible', window.scrollY > 400));
+        backBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+        updateOwnerFilter();
+        switchView('card');
+    });
+})();
+</script>
+</body>
+</html>
